@@ -658,7 +658,7 @@ make_qmp_release() {
 [ -z "$1" ] && usage
 OPTS=$(getopt -o hd:fb:c:d:i:j:rb: -l targets,build-all,download-all,profiles:,flavors,profile:,flavor:,\
 update-feeds,no-update,no-link-ib,only-sdk,only-ib,remote,ib,sdk,sdk-file:,ib-file:,help,force,clean,\
-communities,update-communities,community:,cook-all,package:,extra-pkg:,refresh,force-local -n $0 -- "$@")
+communities,update-communities,community:,cook-all,package:,extra-pkg:,refresh,force-local,release -n $0 -- "$@")
 eval set -- "$OPTS"
 
 while true; do
@@ -795,7 +795,7 @@ while true; do
             join_packages $system_pkg
             shift;shift
         ;;
-        -r)
+        -r|--release)
             qmp_release=1
             shift
         ;;
