@@ -369,17 +369,26 @@ download_sdk() {
         usage
         exit 1
     }
-    local url="$base_url/$target"
+    local url="${base_url%/}/$target"
     local output="$release/$target"
     [ ! -d "$output" ] && mkdir -p "$output"
+    [ -d "$output/sdk" ] && [ -z "$force_install" ] && {
+        echo "-> SDK for $target already exists, doing nothing. Use --force to reinstall"
+        return 0
+    }
 
-    local sdk_file="$(wget -q -O- $url | grep openwrt-sdk | grep -Eoi '<a [^>]+>' |  grep -Eo 'href="[^\"]+"' | cut -d '=' -f 2 | sed 's/\"//g')"
+    local sdk_file="$(wget -q --tries=5 --waitretry=5 --retry-connrefused --retry-on-http-error=429,503 -O- "$url" | grep openwrt-sdk | grep -Eoi '<a [^>]+>' |  grep -Eo 'href="[^\"]+"' | cut -d '=' -f 2 | sed 's/\"//g')"
+    [ -z "$sdk_file" ] && {
+        echo "-> Error, cannot find SDK archive at $url"
+        exit 1
+    }
     echo "-> Downloading $url/$sdk_file"
-    wget -c "$url/$sdk_file" -O "$tmp_dir/$sdk_file" || {
+    wget -c --tries=5 --waitretry=5 --retry-connrefused --retry-on-http-error=429,503 "$url/$sdk_file" -O "$tmp_dir/$sdk_file" || {
         echo "-> Error, cannot download SDK $url/$sdk_file"
         exit 1
     }
     unpack_sdk $tmp_dir/$sdk_file $output
+    [ -d "$output/sdk" ] && rm -f "$tmp_dir/$sdk_file"
 }
 
 unpack_sdk() {
@@ -408,16 +417,25 @@ download_ib() {
         usage
         exit 1
     }
-    local url="$base_url/$target"
+    local url="${base_url%/}/$target"
     local output="$release/$target"
     [ ! -d "$output" ] && mkdir -p "$output"
-    local ib_file="$(wget -q -O- $url | grep openwrt-imagebuilder | grep -Eoi '<a [^>]+>' |  grep -Eo 'href="[^\"]+"' | cut -d '=' -f 2 | sed 's/\"//g')"
+    [ -d "$output/ib" ] && [ -z "$force_install" ] && {
+        echo "-> ImageBuilder for $target already exists, doing nothing. Use --force to reinstall"
+        return 0
+    }
+    local ib_file="$(wget -q --tries=5 --waitretry=5 --retry-connrefused --retry-on-http-error=429,503 -O- "$url" | grep openwrt-imagebuilder | grep -Eoi '<a [^>]+>' |  grep -Eo 'href="[^\"]+"' | cut -d '=' -f 2 | sed 's/\"//g')"
+    [ -z "$ib_file" ] && {
+        echo "-> Error, cannot find ImageBuilder archive at $url"
+        exit 1
+    }
     echo "-> Downloading $url/$ib_file"
-    wget -c "$url/$ib_file" -O "$tmp_dir/$ib_file" || {
+    wget -c --tries=5 --waitretry=5 --retry-connrefused --retry-on-http-error=429,503 "$url/$ib_file" -O "$tmp_dir/$ib_file" || {
         echo "-> Error, cannot download ImageBuilder $url/$ib_file"
         exit 1
     }
     unpack_ib $tmp_dir/$ib_file $output
+    [ -d "$output/ib" ] && rm -f "$tmp_dir/$ib_file"
 }
 
 unpack_ib() {
