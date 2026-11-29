@@ -66,6 +66,7 @@ usage() {
     echo "       --no-update             : do not update package list when cooking (requires patch_ib_no_update.sh snippet)"
     echo "    -r                         : make a full qMp release"
     echo "       --refresh               : refresh a qMp release in this directory"
+    echo "       --resume-release        : reuse existing SDK packages when resuming a release"
     echo ""
 }
 
@@ -356,6 +357,10 @@ update_feeds() {
 
 build_all_sdk() {
     for t in $(cat $targets_list); do
+        [ "$qmp_release" == "1" ] && [ "$resume_release" == "1" ] && [ -f "$release/$t/ib/repositories.sdk.conf" ] && {
+            echo "-> Reusing existing SDK packages for $t"
+            continue
+        }
         build_sdk $t
         [ "$qmp_release" == "1" ] && [ -f "$release/$t/ib/repositories.sdk.conf" ] && {
             echo "-> Removing SDK build and staging directories for $t (keeping packages)"
@@ -657,7 +662,7 @@ make_qmp_release() {
 [ -z "$1" ] && usage
 OPTS=$(getopt -o hd:fb:c:d:i:j:rb: -l targets,build-all,download-all,profiles:,flavors,profile:,flavor:,\
 update-feeds,no-update,no-link-ib,only-sdk,only-ib,remote,ib,sdk,sdk-file:,ib-file:,help,force,clean,\
-communities,update-communities,community:,cook-all,package:,extra-pkg:,refresh,force-local,release -n $0 -- "$@")
+communities,update-communities,community:,cook-all,package:,extra-pkg:,refresh,force-local,release,resume-release -n $0 -- "$@")
 eval set -- "$OPTS"
 
 while true; do
@@ -796,6 +801,10 @@ while true; do
         ;;
         -r|--release)
             qmp_release=1
+            shift
+        ;;
+        --resume-release)
+            resume_release=1
             shift
         ;;
         --refresh)
