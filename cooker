@@ -472,6 +472,7 @@ generate_qmp_feeds_file() {
     echo "src/gz qmp_$r $this_qmp_feed_url" >> $qmp_feeds_dir/qmpfeeds.conf
   done
 
+  grep '^src/gz ' "$release/$target/ib/repositories.original.conf" > ${qmp_feeds_dir}/distfeeds.conf
   for r in $sdk_install_repos; do
     this_qmp_feed_repo="openwrt_${r} "
     sed -i "/${this_qmp_feed_repo}/d" ${qmp_feeds_dir}/distfeeds.conf
