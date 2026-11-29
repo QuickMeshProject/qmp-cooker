@@ -12,7 +12,6 @@ ramips/mt7620
 ramips/mt7621
 ramips/mt76x8
 ramips/rt305x
-sunxi/cortexa53
 sunxi/cortexa7
 sunxi/cortexa8
 x86/64
