@@ -640,6 +640,10 @@ make_qmp_release() {
       }
 
       PKG=$pre_PKG
+      rm -rf "$release/$ARCH/$SUBARCH/ib/build_dir/"target-*/root-* \
+        "$release/$ARCH/$SUBARCH/ib/build_dir/"target-*/linux-*/tmp \
+        "$release/$ARCH/$SUBARCH/ib/build_dir/"target-*/json_info_files
+      rm -f "$release/$ARCH/$SUBARCH/ib/build_dir/"target-*/linux-*/root.*
     done
 
     cd "$bin_output"
