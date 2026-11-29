@@ -355,7 +355,13 @@ update_feeds() {
 }
 
 build_all_sdk() {
-    for t in $(cat $targets_list); do build_sdk $t; done
+    for t in $(cat $targets_list); do
+        build_sdk $t
+        [ "$qmp_release" == "1" ] && [ -f "$release/$t/ib/repositories.sdk.conf" ] && {
+            echo "-> Removing SDK build and staging directories for $t (keeping packages)"
+            rm -rf "$release/$t/sdk/build_dir" "$release/$t/sdk/staging_dir"
+        }
+    done
 }
 
 download_all() {
