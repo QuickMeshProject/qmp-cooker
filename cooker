@@ -572,7 +572,7 @@ make_qmp_release() {
         fw_file="$output_dir/$(echo $FACTORY)"
         output_file=$bin_output"/qMp_"$VERSION_NUMBER"-"$VERSION_NICK"_"$NAME"_factory_"$(date +%Y%m%d-%H%M)".bin"
         echo cp "$fw_file" "$output_file"
-        cp $fw_file "$output_file"
+        cp -lf $fw_file "$output_file"
         unset FACTORY
       }
       [ "$SYSUPGRADE" ] && {
@@ -580,7 +580,7 @@ make_qmp_release() {
         fw_file="$output_dir/$(echo $SYSUPGRADE)"
         output_file=$bin_output"/qMp_"$VERSION_NUMBER"-"$VERSION_NICK"_"$NAME"_sysupgrade_"$(date +%Y%m%d-%H%M)".bin"
         echo cp "$fw_file" "$output_file"
-        cp $fw_file "$output_file"
+        cp -lf $fw_file "$output_file"
         unset SYSUPGRADE
       }
       [ "$SQUASHIMAGE" ] && {
@@ -588,7 +588,7 @@ make_qmp_release() {
         fw_file="$output_dir/$(echo $SQUASHIMAGE)"
         output_file=$bin_output"/qMp_"$VERSION_NUMBER"-"$VERSION_NICK"_"$NAME"_combined-squashfs_"$(date +%Y%m%d-%H%M)"."$BINEXT
         echo cp "$fw_file" "$output_file"
-        cp $fw_file "$output_file"
+        cp -lf $fw_file "$output_file"
         unset SQUASHIMAGE
       }
       [ "$EXT4IMAGE" ] && {
@@ -596,7 +596,7 @@ make_qmp_release() {
         fw_file="$output_dir/$(echo $EXT4IMAGE)"
         output_file=$bin_output"/qMp_"$VERSION_NUMBER"-"$VERSION_NICK"_"$NAME"_combined-ext4_"$(date +%Y%m%d-%H%M)"."$BINEXT
         echo cp "$fw_file" "$output_file"
-        cp $fw_file "$output_file"
+        cp -lf $fw_file "$output_file"
         unset EXT4IMAGE
       }
       [ "$SQUASHSYSUPGRADEIMG" ] && {
@@ -604,7 +604,7 @@ make_qmp_release() {
         fw_file="$output_dir/$(echo $SQUASHSYSUPGRADEIMG)"
         output_file=$bin_output"/qMp_"$VERSION_NUMBER"-"$VERSION_NICK"_"$NAME"_squashfs-sysupgrade_"$(date +%Y%m%d-%H%M)"."$BINEXT
         echo cp "$fw_file" "$output_file"
-        cp $fw_file "$output_file"
+        cp -lf $fw_file "$output_file"
         unset SQUASHSYSUPGRADEIMG
       }
       [ "$EXT4SYSUPGRADE" ] && {
@@ -612,7 +612,7 @@ make_qmp_release() {
         fw_file="$output_dir/$(echo $EXT4SYSUPGRADE)"
         output_file=$bin_output"/qMp_"$VERSION_NUMBER"-"$VERSION_NICK"_"$NAME"_ext4-sysupgrade_"$(date +%Y%m%d-%H%M)"."$BINEXT
         echo cp "$fw_file" "$output_file"
-        cp $fw_file "$output_file"
+        cp -lf $fw_file "$output_file"
         unset EXT4SYSUPGRADE
       }
       [ "$SQUASHFACTORYIMG" ] && {
@@ -620,7 +620,7 @@ make_qmp_release() {
         fw_file="$output_dir/$(echo $SQUASHFACTORYIMG)"
         output_file=$bin_output"/qMp_"$VERSION_NUMBER"-"$VERSION_NICK"_"$NAME"_squashfs-factory_"$(date +%Y%m%d-%H%M)"."$BINEXT
         echo cp "$fw_file" "$output_file"
-        cp $fw_file "$output_file"
+        cp -lf $fw_file "$output_file"
         unset SQUASHFACTORYIMG
       }
       [ "$EXT4FACTORY" ] && {
@@ -628,7 +628,7 @@ make_qmp_release() {
         fw_file="$output_dir/$(echo $EXT4FACTORY)"
         output_file=$bin_output"/qMp_"$VERSION_NUMBER"-"$VERSION_NICK"_"$NAME"_ext4-factory_"$(date +%Y%m%d-%H%M)"."$BINEXT
         echo cp "$fw_file" "$output_file"
-        cp $fw_file "$output_file"
+        cp -lf $fw_file "$output_file"
         unset EXT4FACTORY
       }
 
