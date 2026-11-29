@@ -449,6 +449,7 @@ unpack_ib() {
            [ -d $output/ib ] && rm -rf $output/ib
            mv $output/openwrt-imagebuilder* $output/ib
            cp -f $output/ib/repositories.conf $output/ib/repositories.original.conf
+            sed -i 's/^option check_signature.*/# option check_signature/' $output/ib/repositories.original.conf
             sed -i 's%https://downloads.openwrt.org/%https://archive.openwrt.org/%g' $output/ib/repositories.original.conf
            sed -i 's%^src/gz .*_routing .*$%# &%' $output/ib/repositories.original.conf
        } || echo "-> Error installing ImageBuilder"
