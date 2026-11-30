@@ -149,7 +149,7 @@ cook() {
     }
     cp -rf ${myfiles}/* ${ib_files}/ 2>/dev/null
 
-    [ "$qmp_release" == "1" ] && generate_qmp_feeds_file $target
+    generate_qmp_feeds_file $target
 
     # make binary using imagebuilder
     local fw_extra_name="$flavor"
