@@ -15,6 +15,7 @@ communities/
 lede/
 openwrt/
 qmp_rel_log*
+*.log
 Kalimotxo/
 Neumann/
 Pindus/
