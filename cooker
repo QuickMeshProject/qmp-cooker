@@ -67,6 +67,7 @@ usage() {
     echo "    -r                         : make a full qMp release"
     echo "       --refresh               : refresh a qMp release in this directory"
     echo "       --resume-release        : reuse existing SDK packages when resuming a release"
+    echo "       --regdbus               : apply the regdbus.sh snippet (patched wireless-regdb) when making the release"
     echo ""
 }
 
@@ -521,6 +522,11 @@ make_qmp_release() {
     # Download the feeds (./cooker -f)
     download_feeds
 
+    # Apply regdbus after any forced feed reinstall (opt-in: --regdbus)
+    [ -n "$regdbus" ] && {
+        bash snippets/regdbus.sh || exit 1
+    }
+
     # Update feeds if refresh_release is on
     [ -n "$refresh_release" ] && update_feeds
 
@@ -662,7 +668,7 @@ make_qmp_release() {
 [ -z "$1" ] && usage
 OPTS=$(getopt -o hd:fb:c:d:i:j:rb: -l targets,build-all,download-all,profiles:,flavors,profile:,flavor:,\
 update-feeds,no-update,no-link-ib,only-sdk,only-ib,remote,ib,sdk,sdk-file:,ib-file:,help,force,clean,\
-communities,update-communities,community:,cook-all,package:,extra-pkg:,refresh,force-local,release,resume-release -n $0 -- "$@")
+communities,update-communities,community:,cook-all,package:,extra-pkg:,refresh,force-local,release,resume-release,regdbus -n $0 -- "$@")
 eval set -- "$OPTS"
 
 while true; do
@@ -809,6 +815,10 @@ while true; do
         ;;
         --refresh)
             refresh_release=1
+            shift
+        ;;
+        --regdbus)
+            regdbus=1
             shift
         ;;
         -h)
