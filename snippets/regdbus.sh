@@ -85,13 +85,22 @@ fi
 # Variable mapping applied to feeds/base's regdb Makefile:
 #   PKG_UPSTREAM_VERSION := <version pinned by the OpenWrt base feed>
 #   PKG_VERSION          := v$(PKG_UPSTREAM_VERSION)
+#   PKG_BUILD_DIR        := $(BUILD_DIR)/$(PKG_NAME)-$(PKG_UPSTREAM_VERSION)
 #   PKG_SOURCE           := $(PKG_NAME)-$(PKG_UPSTREAM_VERSION).tar.xz
-# (PKG_UPSTREAM_VERSION follows dnsmasq's naming in the same tree.)
+# (PKG_UPSTREAM_VERSION follows dnsmasq's naming in the same tree.
+# PKG_BUILD_DIR must be overridden because OpenWrt derives it from
+# PKG_VERSION by default, pointing at the nonexistent
+# wireless-regdb-v<version> directory while the tarball unpacks into
+# wireless-regdb-<version>.)
 # PKG_HASH and the database content stay untouched, so the built
 # regulatory.db still matches the independently validated checksum.
 # ---------------------------------------------------------------------
-if grep -qF 'PKG_VERSION:=v$(PKG_UPSTREAM_VERSION)' "$regdb_mk"; then
+if grep -qF 'PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_UPSTREAM_VERSION)' "$regdb_mk"; then
   echo "-> regdb Makefile already carries the local v-outrun version, nothing to do"
+elif grep -qF 'PKG_VERSION:=v$(PKG_UPSTREAM_VERSION)' "$regdb_mk"; then
+  # v-outrun mapping from an earlier snippet version, without the build dir
+  sed -i '/^PKG_VERSION:=v\$(PKG_UPSTREAM_VERSION)/a PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_UPSTREAM_VERSION)' "$regdb_mk"
+  echo "-> regdb Makefile updated with the local build directory mapping"
 else
   if ! grep -qF 'PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz' "$regdb_mk"; then
     echo 'ERROR: the regdb Makefile does not carry PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.xz as expected'
@@ -106,15 +115,18 @@ else
   sed -i '/^PKG_SOURCE:=/s/\$(PKG_VERSION)/\$(PKG_UPSTREAM_VERSION)/' "$regdb_mk"
   sed -i 's/^PKG_VERSION:=/PKG_UPSTREAM_VERSION:=/' "$regdb_mk"
   sed -i '/^PKG_UPSTREAM_VERSION:=/a PKG_VERSION:=v$(PKG_UPSTREAM_VERSION)' "$regdb_mk"
+  sed -i '/^PKG_VERSION:=v\$(PKG_UPSTREAM_VERSION)/a PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_UPSTREAM_VERSION)' "$regdb_mk"
   echo "-> regdb Makefile updated with the local version mapping"
 fi
 
 regdb_orig_version="$(sed -n 's/^PKG_UPSTREAM_VERSION:=//p' "$regdb_mk")"
 regdb_orig_release="$(sed -n 's/^PKG_RELEASE:=//p' "$regdb_mk")"
 if ! grep -qF 'PKG_VERSION:=v$(PKG_UPSTREAM_VERSION)' "$regdb_mk" \
+   || ! grep -qF 'PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_UPSTREAM_VERSION)' "$regdb_mk" \
    || [ -z "$regdb_orig_version" ] \
    || [ "$(grep -c '^PKG_VERSION:=' "$regdb_mk")" -ne 1 ] \
    || [ "$(grep -c '^PKG_UPSTREAM_VERSION:=' "$regdb_mk")" -ne 1 ] \
+   || [ "$(grep -c '^PKG_BUILD_DIR:=' "$regdb_mk")" -ne 1 ] \
    || grep -q '^PKG_SOURCE:=.*\$(PKG_VERSION)' "$regdb_mk" \
    || ! grep -q '^PKG_SOURCE:=.*\$(PKG_UPSTREAM_VERSION)' "$regdb_mk"; then
   echo "ERROR: the regdb Makefile does not carry the expected local version mapping"
